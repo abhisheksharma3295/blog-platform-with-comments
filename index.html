@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NexaCart</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial;
+    background:#111;
+    color:white;
+}
+
+header{
+    background:black;
+    padding:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+nav button{
+    margin-left:10px;
+}
+
+.hero{
+    text-align:center;
+    padding:40px;
+}
+
+.hero h1{
+    color:cyan;
+    font-size:50px;
+}
+
+.products{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+    padding:20px;
+}
+
+.card{
+    background:#1e1e1e;
+    padding:20px;
+    border-radius:10px;
+    text-align:center;
+}
+
+.card img{
+    width:100%;
+    height:220px;
+    object-fit:cover;
+    border-radius:10px;
+}
+
+button{
+    background:cyan;
+    border:none;
+    padding:10px 20px;
+    border-radius:5px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.modal{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.8);
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+
+.modal-content{
+    background:#222;
+    padding:30px;
+    border-radius:10px;
+    width:300px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+}
+
+.cart-box{
+    padding:20px;
+}
+
+</style>
+
+</head>
+<body>
+
+<header>
+
+<h1>NexaCart</h1>
+
+<nav>
+
+<button onclick="openLogin()">Login</button>
+
+<button onclick="openRegister()">Register</button>
+
+<button onclick="openCart()">
+Cart (<span id="cart-count">0</span>)
+</button>
+
+</nav>
+
+</header>
+
+<section class="hero">
+
+<h1>Professional E-Commerce Store</h1>
+
+<p>
+Add products to cart and place orders
+</p>
+
+</section>
+
+<section class="products" id="products">
+
+</section>
+
+<!-- LOGIN MODAL -->
+
+<div class="modal" id="loginModal">
+
+<div class="modal-content">
+
+<h2>Login</h2>
+
+<input type="email" placeholder="Enter Email">
+
+<input type="password" placeholder="Enter Password">
+
+<button onclick="login()">
+Login
+</button>
+
+</div>
+
+</div>
+
+<!-- REGISTER MODAL -->
+
+<div class="modal" id="registerModal">
+
+<div class="modal-content">
+
+<h2>Register</h2>
+
+<input type="text" placeholder="Enter Name">
+
+<input type="email" placeholder="Enter Email">
+
+<input type="password" placeholder="Enter Password">
+
+<button onclick="register()">
+Register
+</button>
+
+</div>
+
+</div>
+
+<!-- CART MODAL -->
+
+<div class="modal" id="cartModal">
+
+<div class="modal-content">
+
+<h2>Your Cart</h2>
+
+<div id="cartItems"></div>
+
+<button onclick="placeOrder()">
+Place Order
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+const products = [
+
+{
+    name:"iPhone 15",
+    price:79999,
+    image:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9"
+},
+
+{
+    name:"Gaming Laptop",
+    price:95000,
+    image:"https://images.unsplash.com/photo-1496181133206-80ce9b88a853"
+},
+
+{
+    name:"Headphones",
+    price:2999,
+    image:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e"
+},
+
+{
+    name:"Smart Watch",
+    price:4999,
+    image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30"
+}
+
+];
+
+const productsContainer =
+document.getElementById("products");
+
+function loadProducts(){
+
+    products.forEach((product,index)=>{
+
+        productsContainer.innerHTML += `
+
+        <div class="card">
+
+        <img src="${product.image}">
+
+        <h2>${product.name}</h2>
+
+        <h3>₹${product.price}</h3>
+
+        <button onclick="addToCart(${index})">
+        Add To Cart
+        </button>
+
+        </div>
+
+        `;
+    });
+}
+
+function addToCart(index){
+
+    let cart =
+    JSON.parse(localStorage.getItem("cart")) || [];
+
+    cart.push(products[index]);
+
+    localStorage.setItem("cart",
+    JSON.stringify(cart));
+
+    updateCartCount();
+
+    alert("Product Added To Cart");
+}
+
+function updateCartCount(){
+
+    let cart =
+    JSON.parse(localStorage.getItem("cart")) || [];
+
+    document.getElementById("cart-count")
+    .innerText = cart.length;
+}
+
+function openCart(){
+
+    document.getElementById("cartModal")
+    .style.display = "flex";
+
+    const cartItems =
+    document.getElementById("cartItems");
+
+    let cart =
+    JSON.parse(localStorage.getItem("cart")) || [];
+
+    cartItems.innerHTML = "";
+
+    cart.forEach(item=>{
+
+        cartItems.innerHTML += `
+
+        <div class="card">
+
+        <h3>${item.name}</h3>
+
+        <p>₹${item.price}</p>
+
+        </div>
+
+        `;
+    });
+}
+
+function placeOrder(){
+
+    alert("Order Placed Successfully");
+
+    localStorage.removeItem("cart");
+
+    updateCartCount();
+
+    location.reload();
+}
+
+function openLogin(){
+
+    document.getElementById("loginModal")
+    .style.display = "flex";
+}
+
+function openRegister(){
+
+    document.getElementById("registerModal")
+    .style.display = "flex";
+}
+
+function login(){
+
+    alert("Login Successful");
+
+    document.getElementById("loginModal")
+    .style.display = "none";
+}
+
+function register(){
+
+    alert("Registration Successful");
+
+    document.getElementById("registerModal")
+    .style.display = "none";
+}
+
+window.onclick = function(e){
+
+    if(e.target.classList.contains("modal")){
+
+        e.target.style.display = "none";
+    }
+}
+
+loadProducts();
+
+updateCartCount();
+
+</script>
+
+</body>
+</html>
